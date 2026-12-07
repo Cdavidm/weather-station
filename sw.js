@@ -1,11 +1,11 @@
 /* Offline support: app shell cache-first; data and APIs network-first with cached fallback. */
-const VERSION = "ws-v2";
+const VERSION = "ws-v3";
 const SHELL = [
   "./", "index.html", "css/app.css", "js/icons.js", "js/weather.js", "js/maps.js", "js/app.js",
   "vendor/leaflet/leaflet.js", "vendor/leaflet/leaflet.css", "vendor/suncalc.js",
   "vendor/fonts/inter-latin-400-normal.woff2", "vendor/fonts/inter-latin-600-normal.woff2",
   "vendor/fonts/playfair-display-latin-700-normal.woff2",
-  "data/countries.geojson", "data/states.geojson", "manifest.webmanifest", "icons/icon-192.png",
+  "data/countries.geojson", "data/states.geojson", "data/us-states.geojson", "manifest.webmanifest", "icons/icon-192.png",
 ];
 
 self.addEventListener("install", (e) => {
@@ -19,8 +19,6 @@ self.addEventListener("activate", (e) => {
 self.addEventListener("fetch", (e) => {
   const url = new URL(e.request.url);
   if (e.request.method !== "GET") return;
-  // Map tiles: let the browser handle them (HTTP cache), don't fill our cache.
-  if (url.hostname.endsWith("basemaps.cartocdn.com")) return;
   const isShell = url.origin === location.origin && !url.pathname.includes("/data/") || /\.geojson$/.test(url.pathname);
   if (isShell) {
     // Stale-while-revalidate for the app shell so updates arrive on the next launch.

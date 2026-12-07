@@ -1,8 +1,8 @@
 /* The four map tiles: travel advisories, tropical tracker, earthquakes, fire & smoke (CA/NC). */
 (function () {
   const esc = (s) => Weather.esc(s == null ? "" : s);
-  const DARK_TILES = "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png";
-  const TILE_ATTR = '&copy; <a href="https://www.openstreetmap.org/copyright">OSM</a> &copy; <a href="https://carto.com/attributions">CARTO</a>';
+  // Self-hosted vector basemap (Natural Earth, public domain): no tile service, no key.
+  const BASE_STYLE = { fillColor: "#1E1E23", fillOpacity: 1, color: "#34343C", weight: 0.6, interactive: false };
   const LEVEL_COLORS = { 1: "#4F7DA8", 2: "#D2BE5A", 3: "#D88A45", 4: "#C0504D" };
   const LEVEL_NAMES = { 1: "Exercise normal precautions", 2: "Exercise increased caution", 3: "Reconsider travel", 4: "Do not travel" };
 
@@ -17,7 +17,14 @@
       worldCopyJump: false, preferCanvas: true, ...opts,
     });
     m.attributionControl.setPrefix(false);
-    if (opts.tiles !== false) L.tileLayer(DARK_TILES, { attribution: TILE_ATTR, subdomains: "abcd", maxZoom: 12, detectRetina: true }).addTo(m);
+    m.createPane("base").style.zIndex = 250;
+    if (opts.tiles !== false) {
+      m.attributionControl.addAttribution("Natural Earth");
+      getCountries().then((c) => {
+        L.geoJSON(c, { pane: "base", style: BASE_STYLE }).addTo(m);
+        if (opts.usStates) getUsStates().then((u) => L.geoJSON(u, { pane: "base", style: { ...BASE_STYLE, fillColor: "#1A1A1F", color: "#3A3A44" } }).addTo(m));
+      }).catch(() => {});
+    }
     layers[id] = L.layerGroup().addTo(m);
     maps[id] = m;
     return m;
@@ -38,6 +45,10 @@
     return `${Math.round(h / 24)}d ago`;
   };
 
+  let countriesP = null, usStatesP = null;
+  const getCountries = () => (countriesP = countriesP || getData("countries.geojson"));
+  const getUsStates = () => (usStatesP = usStatesP || getData("us-states.geojson"));
+
   // ------------------------------------------------------------ travel advisories
   let countries = null;
   async function travel() {
@@ -50,7 +61,7 @@
         '<span><i style="background:#2A2A30"></i>No advisory</span>';
     }
     const m = maps[id];
-    if (!countries) countries = await getData("countries.geojson");
+    if (!countries) countries = await getCountries();
     const data = await getData("travel.json");
     const byIso = {}, byName = {};
     for (const a of data.advisories) {
@@ -175,7 +186,7 @@
     const data = await getData("fires.json");
     for (const [id, code] of [["mapFireCA", "US-CA"], ["mapFireNC", "US-NC"]]) {
       const st = code.slice(3);
-      if (!maps[id]) mkMap(id);
+      if (!maps[id]) mkMap(id, { usStates: true });
       const m = maps[id], g = layers[id];
       g.clearLayers();
       const outline = L.geoJSON(states.features.find((f) => f.properties.code === code), {

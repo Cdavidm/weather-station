@@ -89,6 +89,12 @@
   }
 
   // ---------- news ----------
+  // GDACS headlines start with the alert colour ("Green earthquake…"); the tag already shows it.
+  const LEVEL_WORD = { Green: "low impact", Orange: "moderate", Red: "severe" };
+  function cleanTitle(t) {
+    const s = String(t || "").replace(/^(green|orange|red)\s+/i, "").replace(/\s+notification\b/i, "");
+    return s.charAt(0).toUpperCase() + s.slice(1);
+  }
   async function refreshNews() {
     const list = document.getElementById("newsList");
     try {
@@ -96,8 +102,8 @@
       document.getElementById("newsMeta").textContent = Maps.ago(d.fetched);
       if (!d.items.length) { list.innerHTML = `<li class="muted">No significant events right now.</li>`; return; }
       list.innerHTML = d.items.map((n) => `<li><a href="${esc(n.link)}" target="_blank" rel="noopener">
-        <div class="news-tags"><span class="tag ${esc(n.level)}">${esc(n.type)}</span>${n.country ? `<span class="tag">${esc(n.country)}</span>` : ""}<span class="news-time">${Maps.ago(n.time)}</span></div>
-        <div class="news-title">${esc(n.title)}</div>
+        <div class="news-tags"><span class="tag ${esc(n.level)}" title="GDACS alert level: ${esc(n.level)}">${esc(n.type)} · ${LEVEL_WORD[n.level] || esc(n.level)}</span>${n.country ? `<span class="tag">${esc(n.country)}</span>` : ""}<span class="news-time">${Maps.ago(n.time)}</span></div>
+        <div class="news-title">${esc(cleanTitle(n.title))}</div>
         ${n.summary && n.summary !== n.title ? `<div class="news-sum">${esc(n.summary)}</div>` : ""}
       </a></li>`).join("");
     } catch (e) {

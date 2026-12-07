@@ -225,7 +225,14 @@
     });
     window.addEventListener("resize", () => Maps.invalidateAll());
 
-    if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+    if ("serviceWorker" in navigator) {
+      const hadController = !!navigator.serviceWorker.controller;
+      // When a new version of the app takes over, reload once so the new code runs.
+      navigator.serviceWorker.addEventListener("controllerchange", () => { if (hadController) location.reload(); });
+      navigator.serviceWorker.register("sw.js").then((reg) => {
+        document.addEventListener("visibilitychange", () => { if (!document.hidden) reg.update().catch(() => {}); });
+      }).catch(() => {});
+    }
   }
 
   window.App = { pollenFor };

@@ -1,5 +1,5 @@
 /* Offline support: app shell cache-first; data and APIs network-first with cached fallback. */
-const VERSION = "ws-v4";
+const VERSION = "ws-v5";
 const SHELL = [
   "./", "index.html", "css/app.css", "js/icons.js", "js/weather.js", "js/maps.js", "js/app.js",
   "vendor/leaflet/leaflet.js", "vendor/leaflet/leaflet.css", "vendor/suncalc.js",

@@ -148,7 +148,7 @@ svg { stroke: currentColor; fill: none; stroke-width: 1.5; stroke-linecap: round
 .tag { font-size: 10px; padding: 1px 8px; border-radius: 999px; background: var(--card-2); border: 1px solid var(--border); color: var(--gray-2); }
 .tag.Red { background: rgba(192,80,77,.2); border-color: var(--lvl4); color: #E7A3A1; }
 .tag.Orange { background: rgba(216,138,69,.18); border-color: var(--lvl3); color: #EBC199; }
-.tag.Green { background: rgba(94,158,110,.15); border-color: #3F6B4A; color: #A5CDAF; }
+.tag.Green { background: rgba(107,107,112,.18); border-color: #6B6B70; color: #C9C7C3; }
 .news-title { font-weight: 600; font-size: 12.5px; }
 .news-sum { color: var(--gray-2); font-size: 11.5px; margin-top: 2px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .news-time { color: var(--gray); font-size: 10px; margin-left: auto; white-space: nowrap; }

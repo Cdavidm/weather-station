@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <title>Weather Station</title>
+  <meta name="theme-color" content="#0D0D0F">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Weather">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <svg class="star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c.6 5.4 2.6 7.4 8 8-5.4.6-7.4 2.6-8 8-.6-5.4-2.6-7.4-8-8 5.4-.6 7.4-2.6 8-8z"/></svg>
+        <div>
+          <div class="date" id="date"></div>
+          <div class="clock" id="clock"></div>
+        </div>
+      </div>
+      <nav class="chips" id="chips" aria-label="Locations"></nav>
+      <div class="top-actions">
+        <button class="pill primary" id="addBtn" type="button"><span class="plus">+</span> Add</button>
+        <button class="updated" id="updated" type="button" title="Refresh now">Updating…</button>
+      </div>
+    </header>
+
+    <main class="grid">
+      <div class="row-top">
+      <section class="card wx" id="panelA" aria-live="polite"></section>
+      <section class="card wx" id="panelB" aria-live="polite"></section>
+
+      <section class="card news">
+        <div class="card-head">
+          <h2>Severe weather &amp; disasters</h2>
+          <span class="muted small" id="newsMeta"></span>
+        </div>
+        <ul class="news-list" id="newsList"></ul>
+      </section>
+      </div>
+
+      <div class="row-bottom">
+      <section class="card tile" data-tile="travel">
+        <div class="tile-head"><h3>Travel advisories</h3><span class="muted small" id="travelMeta"></span></div>
+        <div class="map" id="mapTravel"></div>
+        <div class="legend" id="travelLegend"></div>
+        <button class="expand" type="button" aria-label="Expand travel advisories"></button>
+      </section>
+      <section class="card tile" data-tile="tropics">
+        <div class="tile-head"><h3>Tropical tracker</h3><span class="muted small" id="tropicsMeta"></span></div>
+        <div class="map" id="mapTropics"></div>
+        <div class="tile-note" id="tropicsNote"></div>
+        <button class="expand" type="button" aria-label="Expand tropical tracker"></button>
+      </section>
+      <section class="card tile" data-tile="quakes">
+        <div class="tile-head"><h3>Earthquakes</h3><span class="muted small" id="quakesMeta"></span></div>
+        <div class="map" id="mapQuakes"></div>
+        <button class="expand" type="button" aria-label="Expand earthquakes"></button>
+      </section>
+      <section class="card tile" data-tile="fires">
+        <div class="tile-head"><h3>Fire &amp; smoke · CA / NC</h3><span class="muted small" id="firesMeta"></span></div>
+        <div class="split">
+          <div class="map" id="mapFireCA"></div>
+          <div class="map" id="mapFireNC"></div>
+        </div>
+        <button class="expand" type="button" aria-label="Expand fire and smoke"></button>
+      </section>
+      </div>
+    </main>
+  </div>
+
+  <div class="overlay" id="overlay" hidden>
+    <div class="overlay-inner card">
+      <button class="pill close" id="overlayClose" type="button">Close</button>
+      <div class="overlay-body" id="overlayBody"></div>
+      <aside class="overlay-side" id="overlaySide"></aside>
+    </div>
+  </div>
+
+  <dialog id="addDialog" class="card dialog">
+    <form method="dialog" class="dialog-inner" id="addForm">
+      <h2>Locations</h2>
+      <div class="search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <input id="searchInput" type="search" placeholder="City or ZIP code" autocomplete="off" enterkeyhint="search">
+      </div>
+      <ul class="results" id="searchResults"></ul>
+      <h3 class="muted small upper">Saved</h3>
+      <ul class="saved" id="savedList"></ul>
+      <div class="dialog-actions"><button class="pill outline" value="close">Done</button></div>
+    </form>
+  </dialog>
+
+  <script src="vendor/leaflet/leaflet.js"></script>
+  <script src="vendor/suncalc.js"></script>
+  <script src="js/icons.js"></script>
+  <script src="js/weather.js"></script>
+  <script src="js/maps.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

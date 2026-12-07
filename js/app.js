@@ -27,11 +27,8 @@
 
   // ---------- clock ----------
   function tick() {
-    const now = new Date();
-    document.getElementById("date").textContent = now.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
-    document.getElementById("clock").textContent = now.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
     const u = document.getElementById("updated");
-    if (lastRefresh) {
+    if (u && lastRefresh) {
       const mins = Math.round((Date.now() - lastRefresh) / 60e3);
       u.textContent = mins < 1 ? "Updated now" : `Updated ${mins}m ago`;
       u.classList.toggle("stale", mins > 30);
@@ -39,18 +36,23 @@
   }
 
   // ---------- chips + panels ----------
-  function renderChips() {
-    const el = document.getElementById("chips");
-    // Only cities not already shown in a panel get a chip; tapping one swaps it into the right panel.
-    el.innerHTML = locations.filter((l) => l.id !== slots.a && l.id !== slots.b).map((l) => {
-      const d = wxData[l.id];
-      const c = d && d.wx && d.wx.current;
-      const cls = "";
-      return `<button class="chip${cls}" data-id="${esc(l.id)}" type="button">
-        ${c ? Icons.wx(c.weather_code, c.is_day) : ""}<span>${esc(l.name)}</span>${c ? `<span class="t">${Math.round(c.temperature_2m)}°</span>` : ""}
-      </button>`;
-    }).join("");
+  // Panel headers carry the controls: left panel = last-updated (tap to refresh),
+  // right panel = chips for saved cities not on screen + the Add button.
+  function renderActions() {
+    const a = document.querySelector("#panelA .wx-actions");
+    const b = document.querySelector("#panelB .wx-actions");
+    if (a) a.innerHTML = `<button class="updated" id="updated" type="button" title="Refresh now">${lastRefresh ? "" : "Updating…"}</button>`;
+    if (b) {
+      const chips = locations.filter((l) => l.id !== slots.a && l.id !== slots.b).map((l) => {
+        const d = wxData[l.id];
+        const c = d && d.wx && d.wx.current;
+        return `<button class="chip" data-id="${esc(l.id)}" type="button">${c ? Icons.wx(c.weather_code, c.is_day) : ""}<span>${esc(l.name)}</span>${c ? `<span class="t">${Math.round(c.temperature_2m)}°</span>` : ""}</button>`;
+      }).join("");
+      b.innerHTML = chips + `<button class="pill primary add" id="addBtn" type="button" aria-label="Add location"><span class="plus">+</span> Add</button>`;
+    }
+    tick();
   }
+  const renderChips = renderActions;
 
   function renderPanels() {
     for (const [slot, elId] of [["a", "panelA"], ["b", "panelB"]]) {
@@ -61,6 +63,7 @@
       if (d && d.error && !d.wx) Weather.renderError(el, loc, d.error);
       else Weather.render(el, loc, d && d.wx ? d : null, { stale: d && d.error });
     }
+    renderActions();
   }
 
   async function refreshWeather() {
@@ -73,9 +76,7 @@
       }
     }));
     lastRefresh = Date.now();
-    renderChips();
     renderPanels();
-    tick();
   }
 
   // ---------- pollen (filled by the data Action once a key is configured) ----------
@@ -92,7 +93,7 @@
   // GDACS headlines start with the alert colour ("Green earthquake…"); the tag already shows it.
   const LEVEL_WORD = { Green: "low impact", Orange: "moderate", Red: "severe" };
   function cleanTitle(t) {
-    const s = String(t || "").replace(/^(green|orange|red)\s+/i, "").replace(/\s+notification\b/i, "");
+    const s = String(t || "").replace(/^(green|orange|red)\s+/i, "").replace(/^alert\s+(for\s+)?/i, "").replace(/\s+notification\b/i, "");
     return s.charAt(0).toUpperCase() + s.slice(1);
   }
   async function refreshNews() {
@@ -172,7 +173,8 @@
   function initDialog() {
     const dlg = document.getElementById("addDialog");
     const input = document.getElementById("searchInput");
-    document.getElementById("addBtn").addEventListener("click", () => {
+    document.addEventListener("click", (e) => {
+      if (!e.target.closest("#addBtn")) return;
       input.value = "";
       document.getElementById("searchResults").innerHTML = "";
       renderSaved();
@@ -214,13 +216,13 @@
     Maps.init();
     initDialog();
 
-    document.getElementById("chips").addEventListener("click", (e) => {
-      const b = e.target.closest(".chip");
+    document.addEventListener("click", (e) => {
+      if (e.target.closest("#updated")) { refreshAll(); return; }
+      const b = e.target.closest(".wx-actions .chip");
       if (!b || b.dataset.id === slots.a || b.dataset.id === slots.b) return;
       slots.b = b.dataset.id;
       saveLocs(); renderChips(); renderPanels();
     });
-    document.getElementById("updated").addEventListener("click", refreshAll);
 
     refreshAll();
     setInterval(tick, 20e3);

@@ -71,7 +71,7 @@
 
   function render(el, loc, data, opts = {}) {
     if (!data) {
-      el.innerHTML = `<div class="wx-head"><div class="wx-name">${esc(loc.name)}</div></div><div class="loading">Loading…</div>`;
+      el.innerHTML = `<div class="wx-head"><div class="wx-title"><div class="wx-name">${esc(loc.name)}</div></div><div class="wx-actions"></div></div><div class="loading">Loading…</div>`;
       return;
     }
     const { wx, aq } = data;
@@ -109,8 +109,11 @@
 
     el.innerHTML = `
       <div class="wx-head">
-        <div class="wx-name" title="${esc(loc.label || loc.name)}">${esc(loc.name)}</div>
-        <div class="wx-local">${esc(loc.admin || "")} · ${localNow}</div>
+        <div class="wx-title">
+          <div class="wx-name" title="${esc(loc.label || loc.name)}">${esc(loc.name)}</div>
+          <div class="wx-local">${esc(loc.admin || "")} · ${localNow}</div>
+        </div>
+        <div class="wx-actions"></div>
       </div>
       <div class="wx-now">
         <div class="wx-temp">${Icons.wx(c.weather_code, c.is_day)}<span class="big">${Math.round(c.temperature_2m)}<sup>°</sup></span></div>
@@ -158,7 +161,7 @@
   }
 
   function renderError(el, loc, err) {
-    el.innerHTML = `<div class="wx-head"><div class="wx-name">${esc(loc.name)}</div></div><div class="err">Couldn't load weather.<br><span class="small muted">${esc(String(err.message || err))}</span></div>`;
+    el.innerHTML = `<div class="wx-head"><div class="wx-title"><div class="wx-name">${esc(loc.name)}</div></div><div class="wx-actions"></div></div><div class="err">Couldn't load weather.<br><span class="small muted">${esc(String(err.message || err))}</span></div>`;
   }
 
   function esc(s) { return String(s).replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m])); }

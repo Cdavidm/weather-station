@@ -83,9 +83,14 @@ svg { stroke: currentColor; fill: none; stroke-width: 1.5; stroke-linecap: round
 
 /* ---------- weather panel ---------- */
 .wx { display: flex; flex-direction: column; padding: 12px 14px; gap: 8px; overflow: hidden; }
-.wx-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.wx-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+.wx-title { min-width: 0; flex: 1; }
+.wx-actions { display: flex; align-items: center; gap: 6px; flex: none; max-width: 65%; overflow-x: auto; scrollbar-width: none; }
+.wx-actions::-webkit-scrollbar { display: none; }
+.wx-actions .chip, .wx-actions .pill { height: 30px; }
+.wx-actions .chip { padding: 0 10px; font-size: 12px; }
 .wx-name { font-family: var(--display); font-weight: 700; font-size: 20px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.wx-local { color: var(--gray-2); font-size: 11px; white-space: nowrap; }
+.wx-local { color: var(--gray-2); font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .wx-now { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; align-items: center; }
 .wx-temp { display: flex; align-items: center; gap: 8px; }
 .wx-temp .big { font-family: var(--display); font-weight: 700; font-size: 56px; line-height: .95; letter-spacing: -1px; }

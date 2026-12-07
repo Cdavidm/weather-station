@@ -41,10 +41,11 @@
   // ---------- chips + panels ----------
   function renderChips() {
     const el = document.getElementById("chips");
-    el.innerHTML = locations.map((l) => {
+    // Only cities not already shown in a panel get a chip; tapping one swaps it into the right panel.
+    el.innerHTML = locations.filter((l) => l.id !== slots.a && l.id !== slots.b).map((l) => {
       const d = wxData[l.id];
       const c = d && d.wx && d.wx.current;
-      const cls = l.id === slots.a ? " on-a" : l.id === slots.b ? " on-b" : "";
+      const cls = "";
       return `<button class="chip${cls}" data-id="${esc(l.id)}" type="button">
         ${c ? Icons.wx(c.weather_code, c.is_day) : ""}<span>${esc(l.name)}</span>${c ? `<span class="t">${Math.round(c.temperature_2m)}°</span>` : ""}
       </button>`;

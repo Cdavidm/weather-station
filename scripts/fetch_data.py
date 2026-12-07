@@ -124,17 +124,17 @@ def news():
             when = NOW
         age_h = (NOW - when).total_seconds() / 3600
         is_current = g("gdacs:iscurrent").lower() != "false"
-        # Keep significant events: orange/red within 10 days, green within 2 days
+        # Keep significant events: orange/red within 10 days, green within 7 days
         # (drought is slow-moving and noisy, so only orange/red).
         # Green wildfire/drought notices are routine (mostly seasonal burning), so skip them.
-        if level == "Green" and (age_h > 48 or etype in ("DR", "WF")):
+        if level == "Green" and (age_h > 168 or etype in ("DR", "WF")):
             continue
         if age_h > 240 or not is_current and age_h > 72:
             continue
         lat = g("geo:Point/geo:lat") or g("geo:lat")
         lon = g("geo:Point/geo:long") or g("geo:long")
         items.append({
-            "title": strip_html(g("title")),
+            "title": re.sub(r"\s+\d{1,2}/\d{1,2}/\d{4}.*$", "", strip_html(g("title"))),
             "summary": strip_html(g("description"), 220),
             "type": GDACS_TYPES.get(etype, etype),
             "level": level,

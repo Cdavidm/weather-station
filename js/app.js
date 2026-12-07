@@ -84,7 +84,7 @@
   function pollenFor(loc) {
     if (!pollen || !pollen.locations) return null;
     const p = pollen.locations[loc.id];
-    return p ? p.summary : null;
+    return p || null;
   }
 
   // ---------- news ----------

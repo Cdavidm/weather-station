@@ -61,8 +61,12 @@
 
   function pollenMetric(loc) {
     const p = window.App && App.pollenFor(loc);
-    if (!p) return `<span class="metric" title="Pollen API key not set up yet">${Icons.leaf}<span class="lbl">Pollen</span><b class="muted">not set up</b></span>`;
-    return `<span class="metric">${Icons.leaf}<span class="lbl">Pollen</span><b>${p}</b></span>`;
+    if (!p) {
+      const msg = loc.home ? "not set up" : "home cities only";
+      return `<span class="metric" title="Pollen is fetched for Mountain View and Winston-Salem">${Icons.leaf}<span class="lbl">Pollen</span><b class="muted">${msg}</b></span>`;
+    }
+    const col = ["var(--gray)", "var(--good)", "var(--good)", "var(--moderate)", "var(--usg)", "var(--unhealthy)"][Math.min(5, p.value || 0)];
+    return `<span class="metric" title="Google Pollen index, 0–5"><i class="dot" style="background:${col}"></i><span class="lbl">Pollen</span><b>${esc(p.summary)}</b></span>`;
   }
 
   function render(el, loc, data, opts = {}) {

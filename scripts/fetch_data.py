@@ -344,8 +344,53 @@ def tropics():
     return f"{len(storms)} active storms"
 
 
+# ---------------------------------------------------------------- pollen (Google Pollen API)
+POLLEN_LOCATIONS = {"mtv": (37.3861, -122.0839), "ws": (36.0999, -80.2442)}
+POLLEN_EVERY_H = 6   # 2 locations x 4/day ~= 240 calls/month; Google's free cap is 5,000/month
+
+
+def pollen():
+    key = os.environ.get("GOOGLE_POLLEN_KEY", "").strip()
+    if not key:
+        return "skipped (no GOOGLE_POLLEN_KEY secret)"
+    path = os.path.join(DATA, "pollen.json")
+    try:
+        with open(path) as f:
+            prev = json.load(f)
+        age_h = (NOW - dt.datetime.fromisoformat(prev["fetched"])).total_seconds() / 3600
+        if age_h < POLLEN_EVERY_H - 0.25:
+            return f"fresh ({age_h:.1f} h old)"
+    except (OSError, ValueError, KeyError, TypeError):
+        pass
+    out = {}
+    for loc_id, (lat, lon) in POLLEN_LOCATIONS.items():
+        url = ("https://pollen.googleapis.com/v1/forecast:lookup"
+               f"?key={urllib.request.quote(key)}&location.latitude={lat}&location.longitude={lon}"
+               "&days=3&plantsDescription=false&languageCode=en")
+        data = json.loads(get(url))
+        days = []
+        for day in data.get("dailyInfo", []):
+            types = []
+            for t in day.get("pollenTypeInfo", []):
+                idx = t.get("indexInfo") or {}
+                types.append({"type": t.get("displayName") or t.get("code", "").title(),
+                              "value": idx.get("value", 0), "category": idx.get("category", "None"),
+                              "in_season": t.get("inSeason", False)})
+            d = day.get("date", {})
+            days.append({"date": f"{d.get('year')}-{d.get('month', 0):02d}-{d.get('day', 0):02d}", "types": types})
+        today = days[0]["types"] if days else []
+        top = max(today, key=lambda t: t["value"], default=None)
+        if not top or top["value"] == 0:
+            summary = "None"
+        else:
+            summary = f"{top['category']} \u00b7 {top['type'].lower()}"
+        out[loc_id] = {"summary": summary, "value": top["value"] if top else 0, "days": days}
+    write("pollen.json", {"fetched": NOW.isoformat(), "locations": out})
+    return ", ".join(f"{k}: {v['summary']}" for k, v in out.items())
+
+
 def main():
-    jobs = {"travel": travel, "news": news, "fires": fires, "tropics": tropics}
+    jobs = {"travel": travel, "news": news, "fires": fires, "tropics": tropics, "pollen": pollen}
     only = sys.argv[1:] or list(jobs)
     status_path = os.path.join(DATA, "status.json")
     try:
@@ -367,7 +412,7 @@ def main():
             print(f"{name}: FAILED {e}", file=sys.stderr)
     write("status.json", status)
     # Never fail the workflow for a single flaky feed; fail only if everything broke.
-    sys.exit(1 if failed == len(only) else 0)
+    sys.exit(1 if failed and failed >= len([j for j in only if j != "pollen"]) else 0)
 
 
 if __name__ == "__main__":

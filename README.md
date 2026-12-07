@@ -14,7 +14,7 @@ Open the site in Safari → Share → **Add to Home Screen**.
 - `.github/workflows/data-and-deploy.yml` runs hourly: `scripts/fetch_data.py` writes `data/*.json` (travel advisories, news, fire/smoke, tropics), commits changes, and redeploys GitHub Pages. Run it by hand from the Actions tab.
 - `data/status.json` records the last success or error per feed.
 
-## Pollen (not set up yet)
-Add a Google Maps Platform key with the Pollen API enabled as the repo secret `GOOGLE_POLLEN_KEY`.
+## Pollen
+Set the repo secret `GOOGLE_POLLEN_KEY` (Google Cloud API key restricted to the Pollen API). The Action fetches pollen for the two home cities every 6 hours (~240 calls/month; Google's free cap is 5,000/month). Without the key the panel shows "not set up".
 
 No build step: plain HTML, CSS and JavaScript. Leaflet, SunCalc and fonts (Inter, Playfair Display) are vendored in `vendor/`.

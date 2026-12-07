@@ -58,6 +58,8 @@
       byName[a.name.toLowerCase()] = a;
     }
     const match = (p) => {
+      // Natural Earth's "Palestine" covers State's separate Gaza and West Bank advisories: show the stricter.
+      if (p.iso3 === "PSE") return [byIso.XGZ, byIso.XWB].filter(Boolean).sort((a, b) => b.level - a.level)[0] || null;
       for (const c of [p.iso3, ...p.codes]) if (byIso[c]) return byIso[c];
       return byName[p.name.toLowerCase()] || null;
     };

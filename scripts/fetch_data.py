@@ -126,7 +126,8 @@ def news():
         is_current = g("gdacs:iscurrent").lower() != "false"
         # Keep significant events: orange/red within 10 days, green within 2 days
         # (drought is slow-moving and noisy, so only orange/red).
-        if level == "Green" and (age_h > 48 or etype == "DR"):
+        # Green wildfire/drought notices are routine (mostly seasonal burning), so skip them.
+        if level == "Green" and (age_h > 48 or etype in ("DR", "WF")):
             continue
         if age_h > 240 or not is_current and age_h > 72:
             continue
@@ -206,6 +207,15 @@ def fires():
             lon, lat = feat["geometry"]["coordinates"][:2]
             def ms(v):
                 return dt.datetime.fromtimestamp(v / 1000, dt.timezone.utc).isoformat() if isinstance(v, (int, float)) else v
+            disc = p.get("FireDiscoveryDateTime")
+            age_d = (NOW.timestamp() - disc / 1000) / 86400 if isinstance(disc, (int, float)) else 999
+            size = p.get("IncidentSize") or 0
+            cont = p.get("PercentContained")
+            # WFIGS "current" keeps many stale records; keep fires that are plausibly still active.
+            if cont is not None and cont >= 100:
+                continue
+            if not (age_d <= 14 or (size >= 1000 and age_d <= 60)):
+                continue
             result["incidents"].append({
                 "name": (p.get("IncidentName") or "").title(),
                 "state": STATES.get(p.get("POOState"), p.get("POOState")),

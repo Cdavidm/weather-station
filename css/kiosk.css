@@ -19,17 +19,18 @@
 .k-label { color: var(--gray-2); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; font-weight: 600; margin-bottom: 10px; display: flex; justify-content: space-between; gap: 8px; }
 
 .k-clock { grid-area: clock; display: flex; flex-direction: column; justify-content: center; background: none; border: 0; padding: 0 4px; }
-.k-time { font-family: var(--display); font-weight: 700; font-size: clamp(84px, 13vw, 168px); line-height: .9; letter-spacing: -2px; }
+.k-time { font-family: var(--display); font-weight: 700; font-size: clamp(84px, 13vw, 168px); line-height: 1.05; letter-spacing: -2px; white-space: nowrap; }
 .k-time .k-ampm { font-size: .28em; letter-spacing: 0; margin-left: .15em; color: var(--plum-soft); }
-.k-date { font-size: clamp(18px, 2.2vw, 26px); color: var(--gray-2); margin-top: 10px; }
+.k-date { font-size: clamp(18px, 2.2vw, 26px); line-height: 1.25; color: var(--gray-2); margin-top: 6px; }
 .k-place { font-size: 14px; color: var(--gray); margin-top: 4px; }
 
 .k-now { grid-area: now; display: flex; align-items: center; gap: 22px; }
 .k-now svg { width: clamp(72px, 9vw, 110px); height: clamp(72px, 9vw, 110px); flex: none; stroke-width: 1.2; }
-.k-temp { font-family: var(--display); font-weight: 700; font-size: clamp(72px, 10vw, 124px); line-height: .9; }
-.k-temp sup { font-size: .4em; vertical-align: top; position: relative; top: .12em; }
-.k-cond { font-size: 22px; font-weight: 600; }
-.k-sub { color: var(--gray-2); font-size: 15px; margin-top: 4px; }
+.k-now-text { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.k-temp { font-family: var(--display); font-weight: 700; font-size: clamp(64px, 8.5vw, 112px); line-height: 1.1; white-space: nowrap; margin-bottom: 6px; }
+.k-temp sup { font-size: .36em; vertical-align: top; line-height: 1; position: relative; top: .2em; margin-left: .04em; }
+.k-cond { font-size: 22px; font-weight: 600; line-height: 1.25; }
+.k-sub { color: var(--gray-2); font-size: 15px; line-height: 1.35; }
 
 .k-hourly { grid-area: hourly; display: flex; flex-direction: column; }
 .k-hours { flex: 1; display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; align-items: center; }
@@ -77,8 +78,16 @@
 
 /* portrait */
 @media (orientation: portrait) {
-  .k-grid { grid-template-columns: 1fr; grid-template-rows: auto auto auto 1fr auto auto; grid-template-areas: "clock" "now" "hourly" "daily" "sun" "alerts"; }
-  .k-time { font-size: clamp(110px, 21vw, 200px); }
+  .k-grid { gap: 12px; grid-template-columns: 1fr; grid-template-rows: auto auto auto minmax(0, 1fr) auto auto; grid-template-areas: "clock" "now" "hourly" "daily" "sun" "alerts"; }
+  .k-time { font-size: clamp(88px, 15vw, 190px); }
+  .k-card { padding: 12px 18px; }
+  .k-now svg { width: 72px; height: 72px; }
+  .k-temp { font-size: clamp(60px, 8.5vw, 104px); margin-bottom: 2px; }
+  .k-hr { padding: 8px 0; gap: 4px; }
+  .k-days { justify-content: space-evenly; }
+  .k-day { font-size: 15px; }
+  .k-label { margin-bottom: 6px; }
+  .k-sun .k-v { font-size: 19px; }
   .k-layer[data-layout="clock"] .k-grid { grid-template-columns: 1fr; grid-template-rows: 1fr auto auto auto; grid-template-areas: "clock" "now" "alerts" "sun"; }
   .k-hours { min-height: 120px; }
 }
@@ -90,7 +99,7 @@
 .k-layer.k-night .k-clock { align-items: center; text-align: center; }
 .k-layer.k-night .k-time { color: #44444A; font-size: clamp(120px, 20vw, 240px); }
 .k-layer.k-night .k-time .k-ampm { color: #3A2434; }
-.k-night-temp { display: none; font-family: var(--display); font-weight: 700; font-size: clamp(40px, 6vw, 72px); color: #3A3A40; margin-top: 12px; }
+.k-night-temp { display: none; font-family: var(--display); font-weight: 700; font-size: clamp(40px, 6vw, 72px); color: #3A3A40; margin-top: 28px; line-height: 1.1; }
 .k-layer.k-night .k-night-temp { display: block; }
 
 /* ---------- settings sheet (own dialog, app look) ---------- */
@@ -124,3 +133,24 @@
 .k-results li button { width: 100%; text-align: left; min-height: 44px; border-top: 1px solid var(--border); padding: 4px 2px; }
 .k-results .s { color: var(--gray-2); font-size: 11px; }
 .k-actions { display: flex; justify-content: space-between; gap: 10px; padding-top: 6px; }
+
+/* shorter portrait screens (e.g. 9.7–10.2" iPads) */
+@media (orientation: portrait) and (max-height: 1100px) {
+  .k-time { font-size: 84px; }
+  .k-date { font-size: 17px; margin-top: 2px; }
+  .k-now { gap: 16px; }
+  .k-now svg { width: 56px; height: 56px; }
+  .k-temp { font-size: 56px; }
+  .k-cond { font-size: 18px; }
+  .k-sub { font-size: 13px; }
+  .k-hr svg { width: 22px; height: 22px; }
+  .k-hr .k-t { font-size: 15px; }
+  .k-hr { padding: 6px 0; }
+  .k-day { font-size: 14px; min-height: 22px; }
+  .k-grid { gap: 10px; }
+  .k-card { padding: 10px 16px; }
+  .k-day svg { width: 20px; height: 20px; }
+  .k-sun svg { width: 24px; height: 24px; }
+  .k-sun .k-v { font-size: 17px; }
+  .k-alert .k-ev { font-size: 14px; }
+}

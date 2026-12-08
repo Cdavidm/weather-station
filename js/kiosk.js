@@ -156,7 +156,7 @@
     st.classList.toggle("k-warn", !!lastError);
 
     $(".k-now", layer).innerHTML = `${Icons.wx(c.weather_code, c.is_day)}
-      <div>
+      <div class="k-now-text">
         <div class="k-temp">${Math.round(c.temperature_2m)}<sup>°${S.units}</sup></div>
         <div class="k-cond">${esc(Icons.desc(c.weather_code))}</div>
         <div class="k-sub">Feels ${Math.round(c.apparent_temperature)}° · H ${Math.round(dy.temperature_2m_max[0])}° L ${Math.round(dy.temperature_2m_min[0])}°</div>

@@ -102,6 +102,10 @@
 .k-night-temp { display: none; font-family: var(--display); font-weight: 700; font-size: clamp(40px, 6vw, 72px); color: #3A3A40; margin-top: 28px; line-height: 1.1; }
 .k-layer.k-night .k-night-temp { display: block; }
 
+/* sleep: fully black, nothing drawn */
+.k-layer.k-sleep { background: #000; transition: none; }
+.k-layer.k-sleep .k-shift { visibility: hidden; }
+
 /* ---------- settings sheet (own dialog, app look) ---------- */
 .k-sheet { padding: 0; color: var(--text); background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); width: min(500px, 94vw); max-height: 90dvh; }
 .k-sheet::backdrop { background: rgba(5,5,7,.7); }

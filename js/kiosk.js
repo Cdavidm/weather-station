@@ -14,6 +14,7 @@
     nightEnd: "06:00",
     units: "F",
     layout: "standard",          // "standard" | "clock"
+    sleepAfter: 30,              // minutes of kiosk display before going dark (0 = never)
     loc: { name: "Mountain View", admin: "California", country_code: "US", lat: 37.3861, lon: -122.0839 },
   };
 
@@ -209,11 +210,13 @@
   }
 
   // ---------------------------------------------------------------- show / hide
-  let active = false, lastActivity = Date.now(), swallowUntil = 0;
+  let active = false, sleeping = false, shownAt = 0, lastActivity = Date.now(), swallowUntil = 0;
 
   function show() {
     if (active) return;
     active = true;
+    sleeping = false;
+    shownAt = Date.now();
     render();
     layer.hidden = false;
     requestAnimationFrame(() => layer.classList.add("k-on"));
@@ -223,9 +226,19 @@
   function hide() {
     if (!active) return;
     active = false;
+    if (sleeping) { sleeping = false; layer.classList.remove("k-sleep"); requestWakeLock(); }
     layer.classList.remove("k-on");
     layer.hidden = true;
     lastActivity = Date.now();
+  }
+
+  // Sleep: a web page can't power the screen off, so go fully black and release the wake lock;
+  // iPad Auto-Lock then turns the screen off. Waking (tap or reopening) returns to the dashboard.
+  function sleep() {
+    if (!active || sleeping) return;
+    sleeping = true;
+    layer.classList.add("k-sleep");
+    releaseWakeLock();
   }
 
   // The tap that dismisses the display must not reach whatever is underneath.
@@ -270,6 +283,8 @@
   setInterval(() => {
     if (!S.enabled) return;
     if (active) {
+      if (sleeping) return;
+      if (S.sleepAfter > 0 && Date.now() - shownAt >= S.sleepAfter * 60e3) { sleep(); return; }
       renderClock();
       const m = new Date().getMinutes();
       if (m !== minuteMark) { minuteMark = m; shift(); render(); }
@@ -281,7 +296,7 @@
   // ---------------------------------------------------------------- screen wake lock
   let wakeLock = null;
   async function requestWakeLock() {
-    if (!S.enabled || !("wakeLock" in navigator) || document.hidden || wakeLock) return;
+    if (sleeping || !S.enabled || !("wakeLock" in navigator) || document.hidden || wakeLock) return;
     try {
       wakeLock = await navigator.wakeLock.request("screen");
       wakeLock.addEventListener("release", () => { wakeLock = null; });
@@ -290,6 +305,7 @@
   function releaseWakeLock() { if (wakeLock) { wakeLock.release().catch(() => {}); wakeLock = null; } }
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) return;
+    if (sleeping) hide(); // woke from sleep: show the main dashboard
     lastActivity = Date.now();
     requestWakeLock();
     if (S.enabled && (!cache || Date.now() - cache.fetched > REFRESH_MS)) refresh();
@@ -306,6 +322,8 @@
         <label class="k-switch"><input type="checkbox" id="kEnabled" aria-label="Kiosk mode"><i></i></label></div>
       <div class="k-row"><label for="kTimeout">Start after</label>
         <select id="kTimeout">${TIMEOUTS.map(([v, l]) => `<option value="${v}">${l}</option>`).join("")}</select></div>
+      <div class="k-row"><label for="kSleep">Sleep after<span class="k-hint">Goes dark so Auto-Lock can turn the screen off; wakes to the dashboard</span></label>
+        <select id="kSleep"><option value="0">Never</option><option value="15">15 minutes</option><option value="30">30 minutes</option><option value="60">1 hour</option><option value="120">2 hours</option></select></div>
       <div class="k-row"><span>Night hours<span class="k-hint">Dim display: clock and temperature only</span></span>
         <span class="k-times"><input type="time" id="kNightStart" aria-label="Night starts"> to <input type="time" id="kNightEnd" aria-label="Night ends"></span></div>
       <div class="k-row k-loc">
@@ -327,6 +345,8 @@
     $("#kNightStart", sheet).value = S.nightStart;
     $("#kNightEnd", sheet).value = S.nightEnd;
     $("#kLayout", sheet).value = S.layout;
+    $("#kSleep", sheet).value = String(S.sleepAfter);
+    if (!$("#kSleep", sheet).value) $("#kSleep", sheet).value = "30";
     $(".k-loc-cur", sheet).textContent = [S.loc.name, S.loc.admin].filter(Boolean).join(", ");
     sheet.querySelectorAll("[data-units]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.units === S.units)));
   }
@@ -349,6 +369,7 @@
     if (t.id === "kNightStart" && t.value) apply({ nightStart: t.value });
     if (t.id === "kNightEnd" && t.value) apply({ nightEnd: t.value });
     if (t.id === "kLayout") apply({ layout: t.value });
+    if (t.id === "kSleep") apply({ sleepAfter: +t.value });
   });
   sheet.addEventListener("click", (e) => {
     const u = e.target.closest("[data-units]");
@@ -403,6 +424,6 @@
     if (S.enabled) { requestWakeLock(); refresh(); }
   }
 
-  window.Kiosk = { openSettings, show, hide, refresh, get settings() { return { ...S }; } };
+  window.Kiosk = { openSettings, show, hide, refresh, sleep, get sleeping() { return sleeping; }, get settings() { return { ...S }; } };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
 })();

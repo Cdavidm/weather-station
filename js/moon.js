@@ -80,7 +80,6 @@
     el.innerHTML = `
       <div class="moon-photo"><img src="${src}" alt="${name}, ${Math.round(ill.fraction * 100)}% illuminated" decoding="async"></div>
       <div class="moon-info">
-        <h2>Moon</h2>
         <div class="moon-name">${name}</div>
         <div class="moon-sub">${Math.round(ill.fraction * 100)}% lit · day ${age.toFixed(1)}</div>
         <dl class="moon-rows">

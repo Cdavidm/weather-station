@@ -153,6 +153,22 @@ svg { stroke: currentColor; fill: none; stroke-width: 1.5; stroke-linecap: round
 .news-sum { color: var(--gray-2); font-size: 11.5px; margin-top: 2px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .news-time { color: var(--gray); font-size: 10px; margin-left: auto; white-space: nowrap; }
 
+/* ---------- moon ---------- */
+.side-col { display: flex; flex-direction: column; gap: var(--gap); min-height: 0; min-width: 0; }
+.side-col .news { flex: 1; }
+.moon-card { flex: none; height: clamp(132px, 22vh, 178px); display: flex; align-items: center; gap: 12px; padding: 10px 12px 10px 10px; overflow: hidden; container-type: inline-size; }
+.moon-photo { flex: none; height: min(100%, 46cqw, 156px); width: auto; aspect-ratio: 1; border-radius: 50%; background: #000; overflow: hidden; }
+.moon-photo img { width: 100%; height: 100%; display: block; object-fit: cover; }
+.moon-info { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 1px; }
+.moon-info h2 { font-family: var(--display); font-weight: 700; font-size: 17px; }
+.moon-name { font-weight: 600; font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.moon-sub { color: var(--gray-2); font-size: 11px; white-space: nowrap; }
+.moon-rows { display: grid; grid-template-columns: auto 1fr; gap: 1px 7px; margin: 5px 0 0; font-size: 11px; }
+.moon-rows dt { color: var(--gray-2); }
+.moon-rows dd { margin: 0; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.moon-rows dd .muted { font-weight: 400; }
+.moon-loc { color: var(--gray); font-size: 10px; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
 /* ---------- map tiles ---------- */
 .tile { position: relative; display: flex; flex-direction: column; overflow: hidden; }
 .tile-head { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; padding: 9px 12px 6px; }
@@ -217,7 +233,8 @@ svg { stroke: currentColor; fill: none; stroke-width: 1.5; stroke-linecap: round
   .grid { grid-template-rows: auto auto; }
   .row-top { grid-template-columns: 1fr 1fr; }
   .row-top .wx { height: 560px; }
-  .news { grid-column: 1 / -1; height: 340px; }
+  .side-col { grid-column: 1 / -1; }
+  .news { height: 340px; }
   .row-bottom { grid-template-columns: 1fr 1fr; grid-auto-rows: 260px; }
   .overlay-inner { grid-template-columns: 1fr; grid-template-rows: 1fr 35%; }
   .overlay-side { border-left: 0; border-top: 1px solid var(--border); padding-top: 12px; }

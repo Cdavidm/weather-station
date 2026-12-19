@@ -3,6 +3,7 @@
 A single-screen iPad dashboard, installable as a home-screen web app.
 
 - **Weather** for saved locations (Open-Meteo, °F/mph): now, 24-hour, 10-day, UV, US AQI, wind, sunrise/sunset, golden hour, moon phase.
+- **Moon** card: current phase shown with a NASA image (one of 60, rendered from Lunar Reconnaissance Orbiter data; see `img/moon/README.md`), illumination, next full and new moon, moonrise and moonset for the left-panel city.
 - **Severe weather & disasters** news (GDACS).
 - **Maps:** State Dept. travel advisories, NHC tropical tracker, USGS earthquakes, wildfire and smoke for California and North Carolina (NIFC, NOAA HMS).
 

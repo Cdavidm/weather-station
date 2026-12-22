@@ -1,7 +1,7 @@
 /* Offline support: app shell cache-first; data and APIs network-first with cached fallback. */
-const VERSION = "ws-v7";
+const VERSION = "ws-v8";
 const SHELL = [
-  "./", "index.html", "css/app.css", "js/icons.js", "js/weather.js", "js/maps.js", "js/app.js", "js/kiosk.js", "css/kiosk.css",
+  "./", "index.html", "css/app.css", "js/icons.js", "js/weather.js", "js/moon.js", "js/maps.js", "js/app.js", "js/kiosk.js", "css/kiosk.css",
   "vendor/leaflet/leaflet.js", "vendor/leaflet/leaflet.css", "vendor/suncalc.js",
   "vendor/fonts/inter-latin-400-normal.woff2", "vendor/fonts/inter-latin-600-normal.woff2",
   "vendor/fonts/playfair-display-latin-700-normal.woff2",

@@ -63,7 +63,14 @@
       if (d && d.error && !d.wx) Weather.renderError(el, loc, d.error);
       else Weather.render(el, loc, d && d.wx ? d : null, { stale: d && d.error });
     }
+    renderMoon();
     renderActions();
+  }
+
+  function renderMoon() {
+    const loc = byId(slots.a);
+    const d = loc && wxData[loc.id];
+    try { Moon.render(loc, d && d.wx ? d.wx.timezone : null); } catch (e) { console.warn(e); }
   }
 
   async function refreshWeather() {
@@ -226,6 +233,7 @@
 
     refreshAll();
     setInterval(tick, 20e3);
+    setInterval(() => { if (!document.hidden) renderMoon(); }, 5 * 60e3);
     setInterval(() => { if (!document.hidden) refreshWeather(); }, WX_EVERY);
     setInterval(() => { if (!document.hidden) refreshData(); }, DATA_EVERY);
     setInterval(() => { if (!document.hidden) refreshQuakes(); }, QUAKE_EVERY);
